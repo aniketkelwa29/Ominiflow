@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ominiflow | Complete WhatsApp API & Automation Platform</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- AOS Animation CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#0b011d',
+                            magenta: '#d946ef',
+                            'magenta-light': '#f0abfc',
+                            'magenta-dark': '#86198f',
+                            green: '#25D366',
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 8s infinite ease-in-out alternate',
+                        'chat-bubble': 'popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'bounce-slow': 'bounce 2.5s infinite',
+                        'marquee': 'marquee 40s linear infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'scale(1) translate(0px, 0px)' },
+                            '100%': { transform: 'scale(1.1) translate(20px, -20px)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'translateY(30px) scale(0.9)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #0b011d;
+            color: #ffffff;
+            overflow-x: hidden !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -10;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(217, 70, 239, 0.1) 0, transparent 40%),
+                radial-gradient(circle at 90% 40%, rgba(37, 211, 102, 0.05) 0, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(217, 70, 239, 0.08) 0, transparent 50%);
+        }
+
+        /* Unique Floating Navbar Styles */
+        .glass-pill {
+            background: rgba(26, 17, 41, 0.6);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Ultra Modern Cards */
+        .bento-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 1.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(217, 70, 239, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(217, 70, 239, 0.15);
+        }
+
+        /* Abstract Hero Background */
+        .hero-glow {
+            position: absolute;
+            top: -10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle at center, rgba(217, 70, 239, 0.15) 0%, transparent 60%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Text Gradients */
+        .text-gradient {
+            background: linear-gradient(135deg, #d946ef 0%, #ffffff 80%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-green {
+            background: linear-gradient(135deg, #25D366 0%, #bbf7d0 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Unique Button */
+        .btn-modern {
+            position: relative;
+            background: #ffffff;
+            color: #0b011d;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modern:hover {
+            box-shadow: 0 0 30px rgba(217, 70, 239, 0.6);
+            transform: scale(1.03);
+            color: #d946ef;
+        }
+
+        /* Chat Typing Indicator */
+        .typing-dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            background-color: #25D366;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* FAQ Accordion */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+
+        .faq-item.active .faq-content {
+            max-height: 250px;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        /* Mega Menus Dropdowns */
+        .nav-dropdown {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(15px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .group:hover .nav-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body class="font-sans relative">
+    <div class="bg-mesh"></div>
+
+    <!-- Full Width Navigation -->
+    <div
+        class="fixed top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md bg-transparent border-b border-white/5">
+        <nav class="px-6 lg:px-10 py-5 flex justify-between items-center w-full relative mx-auto max-w-[1400px]">
+
+            <a href="#" class="flex items-center gap-2 z-10">
+                <img src="https://ominiflow.com/assets/images/common/logo.png" alt="Ominiflow Logo"
+                    class="h-6 md:h-8 w-auto">
+            </a>
+
+            <div
+                class="hidden md:flex gap-8 text-sm font-semibold text-gray-300 items-center absolute left-1/2 -translate-x-1/2">
+                <a href="#features" class="hover:text-white transition-colors">Features</a>
+
+                <!-- Solutions Hover -->
+                <div class="relative group py-4">
+                    <button class="hover:text-white transition-colors flex items-center gap-1.5 focus:outline-none">
+                        Solutions <i
+                            class="ph-bold ph-caret-down text-[10px] group-hover:rotate-180 transition-transform"></i>
+                    </button>
+                    <!-- Floating Mega Menu -->
+                    <div
+                        class="nav-dropdown absolute left-1/2 -translate-x-1/2 top-[100%] w-[540px] glass-pill !rounded-3xl p-6 grid grid-cols-2 gap-4 mt-2">
+                        <!-- Menu Items -->
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-briefcase text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">Services</div>
+                                <div class="text-[11px] text-gray-400">Specialized automation</div>
+                            </div>
+                        </a>
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-megaphone text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">Marketing</div>
+                                <div class="text-[11px] text-gray-400">Run campaigns & convert</div>
+                            </div>
+                        </a>
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-chat-text text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">Support</div>
+                                <div class="text-[11px] text-gray-400">AI workflows & inbox</div>
+                            </div>
+                        </a>
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-trend-up text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">Sales</div>
+                                <div class="text-[11px] text-gray-400">Accelerate pipeline</div>
+                            </div>
+                        </a>
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-seal-check text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">Blue Tick</div>
+                                <div class="text-[11px] text-gray-400">Verified WhatsApp badge</div>
+                            </div>
+                        </a>
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-list-dashes text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">Forms</div>
+                                <div class="text-[11px] text-gray-400">Native WhatsApp flows</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <a href="#offer" class="hover:text-white transition-colors">Pricing</a>
+
+                <!-- Resources Hover -->
+                <div class="relative group py-4">
+                    <button class="hover:text-white transition-colors flex items-center gap-1.5 focus:outline-none">
+                        Resources <i
+                            class="ph-bold ph-caret-down text-[10px] group-hover:rotate-180 transition-transform"></i>
+                    </button>
+                    <!-- Floating Mega Menu -->
+                    <div
+                        class="nav-dropdown absolute left-1/2 -translate-x-1/2 top-[100%] w-[500px] glass-pill !rounded-3xl p-6 grid grid-cols-2 gap-4 mt-2">
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-book-open text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">Blog Hub</div>
+                                <div class="text-[11px] text-gray-400">Latest insights & tips</div>
+                            </div>
+                        </a>
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-info text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">About Us</div>
+                                <div class="text-[11px] text-gray-400">Mission & team</div>
+                            </div>
+                        </a>
+                        <a href="#" class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-envelope-simple text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">Contact</div>
+                                <div class="text-[11px] text-gray-400">Support inquiries</div>
+                            </div>
+                        </a>
+                        <a href="#faq"
+                            class="flex gap-4 p-3 hover:bg-white/5 rounded-2xl transition-colors items-center">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-brand-magenta/15 text-brand-magenta flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-question text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-white font-bold text-sm">FAQ</div>
+                                <div class="text-[11px] text-gray-400">Common questions</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 z-10">
+                <a href="#login"
+                    class="hidden md:inline-block text-gray-400 hover:text-white text-sm font-semibold transition-colors mr-2">Login</a>
+                <a href="#offer" class="btn-modern px-5 py-2 md:py-2.5 rounded-full text-sm">Sign Up Free</a>
+            </div>
+
+        </nav>
+    </div>
+
+    <!-- Redesigned Horizontal Hero Section -->
+    <div class="hero-glow animate-blob"></div>
+    <section
+        class="min-h-screen flex flex-col justify-center pt-32 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
+
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+
+            <!-- Left Header Focus -->
+            <div class="lg:col-span-6 text-left pt-10" data-aos="fade-up">
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-green/30 bg-brand-green/10 text-brand-green font-semibold text-xs mb-6 font-heading tracking-widest uppercase">
+                    <div class="w-1.5 h-1.5 rounded-full bg-brand-green animate-pulse"></div>
+                    WhatsApp API Platform
+                </div>
+
+                <h1
+                    class="text-4xl sm:text-5xl md:text-5xl lg:text-6xl xl:text-[70px] font-black font-heading leading-[1.08] tracking-tight mb-8">
+                    Automation<br class="hidden lg:block" />
+                    Platform for <br class="hidden lg:block" />
+                    <!-- Dynamic Text Container -->
+                    <span
+                        class="block w-full min-h-[120px] sm:min-h-[140px] md:min-h-[160px] relative overflow-hidden align-bottom mt-2">
+                        <span id="dynamic-hero-text"
+                            class="absolute left-0 bottom-0 text-gradient text-brand-magenta transition-transform duration-500 font-black">Marketing
+                            &<br /> Campaigns</span>
+                    </span>
+                </h1>
+
+                <p class="text-lg text-gray-400 max-w-lg mx-auto lg:mx-0 mb-10 leading-relaxed font-light">
+                    Automate chats, run high-converting campaigns, build workflows, and scale your support natively.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <a href="#offer"
+                        class="bg-brand-magenta hover:bg-brand-magenta-light text-white shadow-[0_0_20px_rgba(217,70,239,0.4)] px-8 py-4 rounded-full font-heading font-black tracking-wide text-sm transition-all hover:scale-105 flex justify-center items-center">
+                        Claim 14-Day Free Trial
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Interactive Chat Mockup (CSS Animation only) -->
+            <div class="lg:col-span-6 relative w-full h-[550px]" data-aos="zoom-in" data-aos-delay="200">
+                <!-- Abstract floating orb behind widget -->
+                <div
+                    class="absolute top-[20%] right-[10%] w-[300px] h-[300px] bg-brand-green/20 blur-[100px] rounded-full animate-blob">
+                </div>
+
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[480px]">
+                    <div
+                        class="glass-pill !rounded-3xl border border-white/10 p-5 md:p-7 shadow-[0_30px_60px_rgba(0,0,0,0.6)]">
+                        <!-- Header -->
+                        <div class="flex items-center gap-4 mb-6 pb-4 border-b border-white/5">
+                            <div
+                                class="w-12 h-12 rounded-full bg-brand-green flex items-center justify-center shadow-[0_0_15px_rgba(37,211,102,0.4)]">
+                                <i class="ph-fill ph-chat-teardrop-text text-white text-2xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-lg font-heading">Omniflow AI</h3>
+                                <div
+                                    class="flex items-center gap-1.5 text-brand-green text-xs font-semibold tracking-wider uppercase">
+                                    <div class="w-2 h-2 rounded-full bg-brand-green animate-pulse"></div> Online
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Animation Container -->
+                        <div class="space-y-5 mb-6 min-h-[220px]">
+                            <!-- Bot Message 1 -->
+                            <div class="flex justify-start opacity-0 animate-chat-bubble" style="animation-delay: 1s;">
+                                <div
+                                    class="bg-[#1f1629] border border-white/5 text-gray-200 px-5 py-4 rounded-2xl rounded-tl-none text-sm leading-relaxed max-w-[85%] font-medium">
+                                    Hello! How can I help your business grow today? 🚀
+                                </div>
+                            </div>
+                            <!-- User Message -->
+                            <div class="flex justify-end opacity-0 animate-chat-bubble" style="animation-delay: 2.5s;">
+                                <div
+                                    class="bg-brand-green text-black px-5 py-4 rounded-2xl rounded-tr-none text-sm font-bold shadow-[0_5px_15px_rgba(37,211,102,0.2)] max-w-[85%]">
+                                    I want to automate my order updates on WhatsApp.
+                                </div>
+                            </div>
+
+                            <!-- Typing Indicator showing temporarily -->
+                            <div class="flex justify-start opacity-0 animate-chat-bubble"
+                                style="animation-delay: 3.5s; animation-duration: 0.2s;">
+                                <div
+                                    class="bg-[#1f1629] border border-white/5 px-5 py-4 rounded-2xl rounded-tl-none flex items-center gap-1">
+                                    <span class="typing-dot"></span>
+                                    <span class="typing-dot"></span>
+                                    <span class="typing-dot"></span>
+                                </div>
+                            </div>
+
+                            <!-- Bot Message 2 -->
+                            <div class="flex justify-start opacity-0 animate-chat-bubble relative top-[-60px] bg-[#0b011d]"
+                                style="animation-delay: 5s;">
+                                <div
+                                    class="bg-[#1f1629] border border-brand-magenta/30 text-white px-5 py-4 rounded-2xl rounded-tl-none text-sm leading-relaxed max-w-[95%] shadow-[0_10px_20px_rgba(217,70,239,0.1)] relative z-10">
+                                    Perfect! We can integrate with your Shopify/Zoho and send automated tracking links
+                                    instantly. Would you like to see a demo?
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Typing input -->
+                        <div
+                            class="bg-black/50 rounded-full px-5 py-3.5 flex items-center justify-between border border-white/10 mt-2">
+                            <span class="text-gray-500 text-sm font-medium tracking-wide">Type a message...</span>
+                            <div
+                                class="w-8 h-8 rounded-full bg-brand-green text-black flex items-center justify-center hover:scale-110 transition-transform cursor-pointer">
+                                <i class="ph-bold ph-paper-plane-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Integrations Section (Infinite Marquee) -->
+    <section
+        class="w-full py-24 text-center border-t border-white/5 relative z-20 overflow-hidden bg-gradient-to-b from-[#0b011d] to-transparent">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2
+                class="text-3xl md:text-5xl lg:text-[50px] font-black font-heading tracking-tight mb-6 text-white max-w-4xl mx-auto leading-tight">
+                <span class="text-gradient">60+ Integrations</span> to power your<br /> WhatsApp automation
+            </h2>
+            <p class="text-gray-400 text-lg max-w-2xl mx-auto font-light">Connect seamlessly with your favorite CRMs,
+                payment gateways, e-commerce, and more in one click.</p>
+        </div>
+
+        <!-- Marquee -->
+        <div class="flex overflow-hidden relative w-full max-w-full"
+            style="mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);">
+
+            <div
+                class="flex items-center gap-4 sm:gap-6 animate-marquee min-w-full justify-around pr-4 hover:[animation-play-state:paused]">
+                <!-- Interactive Integration Chips -->
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-shopping-bag text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Shopify</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-shopping-cart text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">WooCommerce</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-code text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">HubSpot</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-envelope-simple-open text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Zoho CRM</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-credit-card text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Razorpay</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-google-logo text-white text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Google Sheets</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-paper-plane-tilt text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Zapier</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-brain text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">ChatGPT</span>
+                </div>
+            </div>
+
+            <!-- Duplicated Sequence -->
+            <div
+                class="flex items-center gap-4 sm:gap-6 animate-marquee min-w-full justify-around pr-4 absolute top-0 left-full hover:[animation-play-state:paused]">
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-shopping-bag text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Shopify</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-shopping-cart text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">WooCommerce</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-code text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">HubSpot</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-envelope-simple-open text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Zoho CRM</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-credit-card text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Razorpay</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-google-logo text-white text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Google Sheets</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-paper-plane-tilt text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">Zapier</span>
+                </div>
+                <div
+                    class="glass-pill px-6 py-4 shrink-0 rounded-[24px] flex items-center gap-3 hover:-translate-y-2 transition-transform cursor-pointer shadow-[0_5px_20px_rgba(0,0,0,0.5)] group/pill">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover/pill:bg-white/10 transition-colors">
+                        <i
+                            class="ph-bold ph-brain text-gray-300 text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+                    <span class="font-bold text-gray-100 text-[16px] tracking-wide">ChatGPT</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Complete WhatsApp API & Automation Platform (Modern Bento Grid UI) -->
+    <section id="features" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 pb-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl md:text-5xl font-black font-heading mb-4 tracking-tight">Complete WhatsApp API &<br />
+                Automation Platform</h2>
+            <p class="text-gray-400 font-light max-w-2xl mx-auto">Ominiflow is a WhatsApp Cloud API platform that helps
+                businesses automate customer conversations, marketing campaigns, sales workflows, and support.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 auto-rows-[220px]">
+
+            <!-- Bento Box 1: Large (Builder) -->
+            <div data-aos="fade-up" data-aos-delay="0"
+                class="bento-card md:col-span-2 md:row-span-2 p-8 flex flex-col justify-end group">
+                <div
+                    class="absolute top-8 right-8 w-20 h-20 bg-brand-magenta/10 rounded-2xl text-brand-magenta flex items-center justify-center text-4xl group-hover:bg-brand-magenta group-hover:text-white transition-all transform group-hover:rotate-12">
+                    <i class="ph-fill ph-robot"></i>
+                </div>
+                <!-- Abstract visual inside card -->
+                <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-brand-magenta/5 to-transparent z-0">
+                </div>
+
+                <h3 class="text-3xl font-black font-heading mb-3 relative z-10 text-white leading-tight">No-Code
+                    WhatsApp<br /> Chatbot Builder</h3>
+                <p class="text-gray-400 text-sm md:text-base leading-relaxed max-w-md relative z-10 font-light">
+                    Automate up to 80% of customer queries with a drag-and-drop WhatsApp chatbot builder. Launch
+                    automated workflows in minutes and provide 24/7 instant responses without coding.
+                </p>
+            </div>
+
+            <!-- Bento Box 2: Tall (CRM) -->
+            <div data-aos="fade-up" data-aos-delay="100"
+                class="bento-card md:col-span-1 md:row-span-2 p-8 flex flex-col group relative">
+                <div
+                    class="w-14 h-14 bg-brand-green/10 rounded-xl text-brand-green flex items-center justify-center text-3xl mb-auto group-hover:bg-brand-green group-hover:text-black transition-all">
+                    <i class="ph-fill ph-chart-line-up"></i>
+                </div>
+                <div class="mt-8">
+                    <h3 class="text-xl font-bold font-heading mb-3 text-white">WhatsApp CRM & Lead Management</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">Centralize leads from WhatsApp chats,
+                        API, campaigns into one CRM. Auto-assign owners and track deal stages.</p>
+                </div>
+            </div>
+
+            <!-- Bento Box 3: Standard (API) -->
+            <div data-aos="fade-up" data-aos-delay="200" class="bento-card md:col-span-1 p-8 group">
+                <div class="flex items-start justify-between mb-4">
+                    <h3 class="text-lg font-bold font-heading text-white">Official Cloud API Access</h3>
+                    <i class="ph-fill ph-cloud text-brand-magenta text-3xl opacity-50"></i>
+                </div>
+                <p class="text-gray-400 text-sm font-light leading-relaxed">Get official WhatsApp API access with
+                    seamless integration and scalability.</p>
+            </div>
+
+            <!-- Bento Box 4: Standard (Broadcast) -->
+            <div data-aos="fade-up" data-aos-delay="300" class="bento-card md:col-span-1 p-8 group">
+                <div class="flex items-start justify-between mb-4">
+                    <h3 class="text-lg font-bold font-heading text-white">WhatsApp Bulk Messaging</h3>
+                    <i class="ph-fill ph-megaphone text-blue-400 text-3xl opacity-50"></i>
+                </div>
+                <p class="text-gray-400 text-sm font-light leading-relaxed">Send personalized bulk campaigns in one
+                    click efficiently.</p>
+            </div>
+
+            <!-- Bento Box 5: Medium Horizontal (Omnichannel) -->
+            <div data-aos="fade-up" data-aos-delay="400"
+                class="bento-card md:col-span-2 p-8 flex flex-col md:flex-row items-center gap-6 group">
+                <div
+                    class="w-16 h-16 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center text-3xl shrink-0 group-hover:bg-blue-500 group-hover:text-white transition-all">
+                    <i class="ph-fill ph-chat-centered-text"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold font-heading mb-2 text-white">Unified Omnichannel Inbox</h3>
+                    <p class="text-gray-400 text-sm font-light">Manage WhatsApp & Instagram messages from one shared
+                        inbox. Assign chats, avoid missed convos, speed up support.</p>
+                </div>
+            </div>
+
+            <!-- Bento Box 6: Standard (Store) -->
+            <div data-aos="fade-up" data-aos-delay="500" class="bento-card md:col-span-1 p-8 group">
+                <div
+                    class="w-12 h-12 bg-yellow-400/10 text-yellow-400 rounded-lg flex justify-center items-center text-2xl mb-4">
+                    <i class="ph-fill ph-shopping-bag"></i>
+                </div>
+                <h3 class="font-bold font-heading text-white mb-2">Store & Payments</h3>
+                <p class="text-gray-400 text-xs font-light">Sync Shopify and let customers checkout on WhatsApp.</p>
+            </div>
+
+            <!-- Bento Box 7: Standard (Analytics) -->
+            <div data-aos="fade-up" data-aos-delay="600" class="bento-card md:col-span-1 p-8 group">
+                <div
+                    class="w-12 h-12 bg-brand-magenta/10 text-brand-magenta rounded-lg flex justify-center items-center text-2xl mb-4">
+                    <i class="ph-fill ph-chart-bar"></i>
+                </div>
+                <h3 class="font-bold font-heading text-white mb-2">Team Analytics</h3>
+                <p class="text-gray-400 text-xs font-light">Track performance insights and agent metrics in real-time.
+                </p>
+            </div>
+
+            <!-- Bento Box 8: Standard (Instagram) -->
+            <div data-aos="fade-up" data-aos-delay="700" class="bento-card md:col-span-2 p-8 group">
+                <div class="flex items-center gap-4">
+                    <i class="ph-fill ph-instagram-logo text-pink-500 text-4xl"></i>
+                    <div>
+                        <h3 class="font-bold font-heading text-white mb-1">Instagram & Social Automation</h3>
+                        <p class="text-gray-400 text-xs font-light">Automatically reply to Instagram DMs, comments, and
+                            specific keywords 24/7 without fail.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+
+    <!-- Ominiflow Video Player Section (Specific Required Heading) -->
+    <section id="video-demo" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-20">
+
+        <!-- REQUIRED EXACT HEADING -->
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl md:text-5xl lg:text-6xl font-black font-heading tracking-tight mb-4">See Ominiflow in
+                Action</h2>
+            <h3 class="text-xl md:text-2xl text-brand-magenta font-semibold font-heading mb-4">The Future of
+                Conversational Automation</h3>
+            <p class="text-gray-400 max-w-2xl mx-auto text-lg font-light">Experience the power of automated customer
+                engagement in this 2-minute walkthrough.</p>
+        </div>
+
+        <!-- Huge Floating Video Frame (Unique Design) -->
+        <div data-aos="zoom-in" data-aos-delay="100" class="relative group/vid max-w-5xl mx-auto">
+            <!-- Background glow behind video -->
+            <div
+                class="absolute -inset-4 bg-gradient-to-r from-brand-magenta/30 via-brand-green/10 to-brand-magenta/30 blur-2xl rounded-full opacity-50 z-0 pointer-events-none">
+            </div>
+
+            <div
+                class="relative z-10 glass-panel p-2 md:p-4 rounded-[2rem] border border-white/20 bg-black/50 shadow-2xl">
+                <!-- Mac UI Dots -->
+                <div class="absolute top-6 left-6 flex gap-2 z-20">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                </div>
+
+                <!-- Video Thumbnail Container -->
+                <div id="videoContainer"
+                    class="w-full aspect-video bg-black rounded-xl md:rounded-2xl relative overflow-hidden pt-12 md:pt-0 cursor-pointer border border-white/10">
+
+                    <div id="videoThumbLayer" class="absolute inset-0 z-10 w-full h-full md:pt-0 pt-10">
+                        <!-- High Res YouTube Thumbnail -->
+                        <img src="https://img.youtube.com/vi/VtUq_jAuj8o/maxresdefault.jpg" alt="Video Thumbnail"
+                            class="w-full h-full object-cover">
+
+                        <!-- Premium Play Button -->
+                        <div
+                            class="absolute inset-0 bg-brand-bg/40 backdrop-blur-[2px] flex items-center justify-center transition-all group-hover/vid:bg-brand-bg/20">
+                            <div
+                                class="w-24 h-24 bg-white rounded-full flex items-center justify-center text-brand-bg text-5xl shadow-[0_0_50px_rgba(255,255,255,0.4)] transition-transform group-hover/vid:scale-110">
+                                <i class="ph-fill ph-play ml-2"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Iframe (Activated on Click) -->
+                    <iframe id="videoIframe" class="absolute inset-0 w-full h-full border-0 hidden md:pt-0 pt-10"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Performance That Speaks for Itself (Unique Glass Bar Design) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="text-center mb-12" data-aos="fade-up">
+            <h2 class="text-3xl md:text-5xl font-black font-heading">Platform Performance That<br /> Speaks for Itself
+            </h2>
+        </div>
+
+        <div class="glass-panel border-white/10 rounded-3xl overflow-hidden shadow-2xl relative" data-aos="fade-up"
+            data-aos-delay="100">
+            <div class="absolute inset-0 bg-brand-magenta/5 pointer-events-none"></div>
+
+            <div
+                class="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/10 relative z-10 w-full">
+
+                <div class="p-10 text-center hover:bg-white/5 transition-colors group">
+                    <div
+                        class="text-5xl font-black font-heading text-brand-magenta mb-4 group-hover:scale-110 transition-transform">
+                        89%</div>
+                    <div class="font-bold text-white mb-2 text-lg">Higher CSAT</div>
+                    <p class="text-gray-400 text-xs font-light">Deliver better customer satisfaction with faster and
+                        more consistent WhatsApp support.</p>
+                </div>
+
+                <div class="p-10 text-center hover:bg-white/5 transition-colors group">
+                    <div
+                        class="text-5xl font-black font-heading text-brand-magenta mb-4 group-hover:scale-110 transition-transform">
+                        133%</div>
+                    <div class="font-bold text-white mb-2 text-lg">Higher Agent Efficiency</div>
+                    <p class="text-gray-400 text-xs font-light">Empower your team with automation, unified inbox, and
+                        smart workflows.</p>
+                </div>
+
+                <div class="p-10 text-center hover:bg-white/5 transition-colors group">
+                    <div
+                        class="text-5xl font-black font-heading text-brand-magenta mb-4 group-hover:scale-110 transition-transform">
+                        60%</div>
+                    <div class="font-bold text-white mb-2 text-lg">Faster Response Times</div>
+                    <p class="text-gray-400 text-xs font-light">Respond instantly using chatbots, automation, and
+                        real-time team collaboration.</p>
+                </div>
+
+                <div class="p-10 text-center hover:bg-white/5 transition-colors group">
+                    <div
+                        class="text-5xl font-black font-heading text-brand-magenta mb-4 group-hover:scale-110 transition-transform">
+                        75%</div>
+                    <div class="font-bold text-white mb-2 text-lg">Boost in Engagement</div>
+                    <p class="text-gray-400 text-xs font-light">Engage customers across WhatsApp and Instagram with
+                        automated campaigns.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Industries Sector (Static Grid) -->
+    <section id="industries"
+        class="max-w-7xl mx-auto py-24 px-4 sm:px-6 lg:px-8 text-center border-t border-white/5 relative bg-transparent">
+        <h2 class="text-3xl md:text-5xl font-black font-heading mb-16" data-aos="fade-up">WhatsApp Automation Solutions
+            Across<br /> Key Industries</h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-16 max-w-6xl mx-auto">
+
+            <div class="flex flex-col items-center group">
+                <div class="h-32 mb-6 transform group-hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://ominiflow.com/assets/images/Industries/realestate.png" alt="Real Estate"
+                        class="h-full w-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                </div>
+                <span class="font-heading font-bold text-lg text-white tracking-wide">Real Estate</span>
+            </div>
+
+            <div class="flex flex-col items-center group">
+                <div class="h-32 mb-6 transform group-hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://ominiflow.com/assets/images/Industries/ecommerce.png" alt="E-commerce"
+                        class="h-full w-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                </div>
+                <span class="font-heading font-bold text-lg text-white tracking-wide">E-commerce</span>
+            </div>
+
+            <div class="flex flex-col items-center group">
+                <div class="h-32 mb-6 transform group-hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://ominiflow.com/assets/images/Industries/education.png" alt="Education"
+                        class="h-full w-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                </div>
+                <span class="font-heading font-bold text-lg text-white tracking-wide">Education</span>
+            </div>
+
+            <div class="flex flex-col items-center group">
+                <div class="h-32 mb-6 transform group-hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://ominiflow.com/assets/images/Industries/restaurant.png" alt="Restaurant"
+                        class="h-full w-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                </div>
+                <span class="font-heading font-bold text-lg text-white tracking-wide">Restaurant</span>
+            </div>
+
+            <div class="flex flex-col items-center group">
+                <div class="h-32 mb-6 transform group-hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://ominiflow.com/assets/images/Industries/health.png" alt="Healthcare"
+                        class="h-full w-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                </div>
+                <span class="font-heading font-bold text-lg text-white tracking-wide">Healthcare</span>
+            </div>
+
+            <div class="flex flex-col items-center group">
+                <div class="h-32 mb-6 transform group-hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://ominiflow.com/assets/images/Industries/travel.png" alt="Travel"
+                        class="h-full w-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                </div>
+                <span class="font-heading font-bold text-lg text-white tracking-wide">Travel</span>
+            </div>
+
+            <div class="flex flex-col items-center group">
+                <div class="h-32 mb-6 transform group-hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://ominiflow.com/assets/images/Industries/finance.png" alt="Finance"
+                        class="h-full w-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                </div>
+                <span class="font-heading font-bold text-lg text-white tracking-wide">Finance</span>
+            </div>
+
+            <div class="flex flex-col items-center group">
+                <div class="h-32 mb-6 transform group-hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://ominiflow.com/assets/images/Industries/beauty.png" alt="Beauty & Spa"
+                        class="h-full w-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                </div>
+                <span class="font-heading font-bold text-lg text-white tracking-wide">Beauty & Spa</span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Frequently Asked Questions -->
+    <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 pb-32 relative z-20">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl md:text-5xl font-black font-heading mb-4 text-white">
+                Frequently Asked <span class="text-gradient">Questions</span>
+            </h2>
+            <p class="text-gray-400 text-lg max-w-2xl mx-auto font-light">
+                Everything you need to know about Ominiflow, WhatsApp APIs, and scaling automation.
+            </p>
+        </div>
+
+        <div class="space-y-4" data-aos="fade-up" data-aos-delay="100">
+            <!-- FAQ 1 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        What is the WhatsApp API?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        The WhatsApp API (now primarily the WhatsApp Cloud API) is a powerful tool designed for medium
+                        to large businesses to communicate with customers at scale. Unlike the standard WhatsApp
+                        Business app, the API allows for advanced automation, multiple agent access, and integration
+                        with CRM and marketing tools.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        Is Ominiflow an official WhatsApp API provider?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        Yes, Ominiflow provides access to the official WhatsApp Cloud API by Meta. We offer a platform
+                        that simplifies the setup process and provides all the tools you need to manage your WhatsApp
+                        communication in one place securely.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        How do I set up a WhatsApp Chatbot with Ominiflow?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        Setting up a chatbot is easy with our no-code builder. You can simply drag and drop different
+                        nodes to create dynamic conversation flows, set up automated replies to common questions, and
+                        seamlessly handoff complex queries to human teams.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ 4 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        What integrations does Ominiflow support?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        We natively support 60+ seamless integrations. Connect smoothly with popular e-commerce
+                        platforms like Shopify and WooCommerce, essential CRMs like HubSpot and Salesforce, and everyday
+                        tools like Zapier, Google Sheets, Slack, and Mailchimp.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ 5 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        Can I send broadcast messages on WhatsApp?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        Yes! Ominiflow allows you to send personalized broadcast messages to your entire customer list
+                        or specific highly-targeted segments effortlessly, helping you drive unmatched engagement and
+                        repeat sales.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ 6 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        Does Ominiflow offer a free trial?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        Absolutely. We offer an unrestricted 14-day free trial that provides full access to our Scale
+                        Plan features, enabling you to experience the exact power of automated conversational funnels
+                        before committing.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ 7 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        How much does Ominiflow cost?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        Our flagship Scale Plan is beautifully priced at $199/month. This grants universal access to
+                        unlimited automation flows, dynamic AI intelligence logic, a rich tracking analytics suite, and
+                        priority 24/7 strategic support architecture. Zero hidden setup fees.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ 8 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        Can I manage Instagram DMs too?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        Yes! Beyond simply WhatsApp, Ominiflow boasts a unified omnichannel inbox interface that enables
+                        you to natively oversee both WhatsApp and Instagram messages from a centralized hub seamlessly.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ 9 -->
+            <div
+                class="faq-item group bg-white/5 hover:bg-white/10 border border-white/5 rounded-3xl overflow-hidden shadow-[0_5px_15px_rgba(0,0,0,0.3)] transition-all duration-300">
+                <div class="p-6 md:p-8 flex items-center justify-between gap-6 cursor-pointer"
+                    onclick="this.parentElement.classList.toggle('active')">
+                    <h3
+                        class="font-bold text-white text-lg md:text-xl font-heading group-hover:text-brand-magenta transition-colors">
+                        Is my customer data secure?</h3>
+                    <div
+                        class="faq-icon shrink-0 w-8 h-8 rounded-full bg-brand-magenta/10 text-brand-magenta flex items-center justify-center transition-transform duration-300 group-hover:bg-brand-magenta/20">
+                        <i class="ph-bold ph-plus"></i>
+                    </div>
+                </div>
+                <div class="faq-content bg-black/20">
+                    <p class="p-6 md:p-8 pt-0 text-gray-400 font-light leading-relaxed">
+                        Enterprise-grade security is our foundation. We enforce strict SOC-compliant data isolation,
+                        utilizing advanced end-to-end industry encryption logic ensuring that any conversations or
+                        platform logic is completely protected at all levels.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Redesigned CTA Section (Unique & Attractive) -->
+    <section class="py-24 px-4 sm:px-6 relative overflow-hidden" id="cta-bottom">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 bg-white/[0.02] backdrop-blur-3xl border border-white/5 rounded-[3rem] p-8 md:p-14 lg:p-16 relative shadow-[0_40px_100px_rgba(0,0,0,0.8)] items-center" data-aos="zoom-in-up">
+                
+                <!-- Dynamic Abstract Glow -->
+                <div class="absolute inset-0 z-0 opacity-40 pointer-events-none overflow-hidden rounded-[3rem]">
+                    <div class="absolute top-0 right-1/4 w-[600px] h-[600px] bg-brand-magenta/20 blur-[150px] rounded-full mix-blend-screen"></div>
+                    <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#25D366]/10 blur-[120px] rounded-full mix-blend-screen"></div>
+                </div>
+
+                <!-- Left Content: Typography & Context -->
+                <div class="lg:col-span-7 relative z-10 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-brand-magenta/10 border border-brand-magenta/30 text-brand-magenta text-[10px] font-black uppercase tracking-[0.25em] mb-10 shadow-[0_0_20px_rgba(217,70,239,0.2)]">
+                        <span class="w-2 h-2 rounded-full bg-brand-magenta animate-[pulse_1.5s_ease-in-out_infinite]"></span> Ready to Scale?
+                    </div>
+                    <h2 class="text-4xl md:text-6xl xl:text-7xl font-black mb-8 leading-[1.1] text-white font-heading tracking-tight">
+                        Get Started with <br class="hidden lg:block" />
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-magenta to-[#c936df] drop-shadow-[0_0_15px_rgba(217,70,239,0.3)]">Ominiflow</span> Today
+                    </h2>
+                    <p class="text-gray-400 text-lg md:text-xl mb-12 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
+                        Engage & re-engage prospects, drive sales, deliver higher CSAT, and support at scale with the world's most powerful WhatsApp API platform.
+                    </p>
+                    
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-6 md:gap-10 text-[13px] text-gray-400 font-bold uppercase tracking-wider">
+                        <div class="flex items-center gap-2.5 hover:text-white transition-colors"><i class="ph-fill ph-check-circle text-brand-magenta text-xl"></i> Official API</div>
+                        <div class="flex items-center gap-2.5 hover:text-white transition-colors"><i class="ph-fill ph-check-circle text-brand-magenta text-xl"></i> Zero Code</div>
+                        <div class="flex items-center gap-2.5 hover:text-white transition-colors"><i class="ph-fill ph-check-circle text-brand-magenta text-xl"></i> Free Trial</div>
+                    </div>
+                </div>
+
+                <!-- Right Content: The Interactive CTA Block -->
+                <div class="lg:col-span-5 relative z-10 mt-8 lg:mt-0">
+                    <div class="bg-black/60 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] p-8 md:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative group hover:border-brand-magenta/30 transition-all duration-500">
+                        <!-- Watermark Logo -->
+                        <div class="absolute -top-6 -right-6 w-32 h-32 bg-[url('https://ominiflow.com/assets/images/common/logo.png')] bg-contain bg-no-repeat bg-center opacity-5 blur-[2px] transition-opacity group-hover:opacity-20 pointer-events-none"></div>
+
+                        <h3 class="text-xl md:text-2xl font-black text-white mb-10 text-center tracking-widest uppercase text-shadow-sm">Choose Your Path</h3>
+                        
+                        <div class="space-y-5">
+                            <a href="#" class="w-full relative group/btn block transition-transform transform hover:-translate-y-1">
+                                <div class="absolute inset-0 bg-gradient-to-r from-brand-magenta to-[#c936df] rounded-2xl blur-md opacity-40 group-hover/btn:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+                                <div class="relative flex items-center justify-between px-8 py-7 bg-black rounded-2xl border border-white/10 group-hover/btn:border-brand-magenta transition-colors overflow-hidden">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-brand-magenta/10 to-transparent translate-x-[-100%] group-hover/btn:translate-x-0 transition-transform duration-700 pointer-events-none"></div>
+                                    <span class="font-bold text-white text-[15px] uppercase tracking-wider relative z-10">Try Ominiflow for Free</span>
+                                    <i class="ph-bold ph-arrow-right text-brand-magenta text-2xl relative z-10 group-hover/btn:translate-x-2 transition-transform"></i>
+                                </div>
+                            </a>
+
+                            <div class="relative py-4 flex items-center justify-center pointer-events-none">
+                                <div class="absolute inset-0 flex items-center">
+                                    <div class="w-full border-t border-white/5"></div>
+                                </div>
+                                <span class="relative bg-[#150826] border border-white/5 px-4 text-[10px] font-black text-gray-600 uppercase tracking-[0.2em] rounded-full">Or Setup With API</span>
+                            </div>
+
+                            <a href="#" class="w-full relative group/btn2 block transition-transform transform hover:-translate-y-1">
+                                <div class="absolute inset-0 bg-[#25D366] rounded-2xl blur-md opacity-20 group-hover/btn2:opacity-60 transition-opacity duration-500 pointer-events-none"></div>
+                                <div class="relative flex items-center justify-between px-8 py-7 bg-black rounded-2xl border border-white/10 group-hover/btn2:border-[#25D366] transition-colors overflow-hidden">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-[#25D366]/10 to-transparent translate-x-[-100%] group-hover/btn2:translate-x-0 transition-transform duration-700 pointer-events-none"></div>
+                                    <div class="flex items-center gap-4 relative z-10">
+                                        <i class="ph-fill ph-whatsapp-logo text-[#25D366] text-3xl"></i>
+                                        <span class="font-bold text-white text-[15px] uppercase tracking-wider">Try WhatsApp API</span>
+                                    </div>
+                                    <i class="ph-bold ph-arrow-right text-[#25D366] text-2xl relative z-10 group-hover/btn2:translate-x-2 transition-transform"></i>
+                                </div>
+                            </a>
+                        </div>
+                        
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- New Contact Section (Get In Touch) -->
+    <section class="py-24 px-4 sm:px-6 relative" id="contact">
+        <div class="max-w-6xl mx-auto" data-aos="fade-up">
+            <div class="text-center mb-16 md:mb-24">
+                <h2 class="text-4xl md:text-6xl font-black font-heading mb-6 text-white tracking-tight">
+                    Get In <span class="text-brand-magenta">Touch</span>
+                </h2>
+                <p class="text-gray-400 text-lg leading-relaxed max-w-2xl mx-auto font-light">
+                    Ready to transform your customer engagement? Let's discuss your requirements and how we can elevate your automation workflows.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 md:gap-20 items-center relative z-20">
+                <!-- Contact Form (Left Side like original) -->
+                <div class="bg-black/40 backdrop-blur-2xl p-8 md:p-12 rounded-[2.5rem] border border-white/5 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+                    <form id="contactForm" class="space-y-6">
+                        <div class="space-y-2">
+                            <label class="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] pl-2">Full Name</label>
+                            <input id="contactName" name="name" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 text-white focus:border-brand-magenta focus:ring-1 focus:ring-brand-magenta outline-none transition-all placeholder:text-gray-700 font-light focus:bg-white/10" placeholder="John Doe" type="text" required/>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] pl-2">Email Address</label>
+                            <input id="contactEmail" name="email" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 text-white focus:border-brand-magenta focus:ring-1 focus:ring-brand-magenta outline-none transition-all placeholder:text-gray-700 font-light focus:bg-white/10" placeholder="john@example.com" type="email" required/>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] pl-2">Message</label>
+                            <textarea id="contactMessage" name="message" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 text-white focus:border-brand-magenta focus:ring-1 focus:ring-brand-magenta outline-none transition-all resize-none placeholder:text-gray-700 font-light focus:bg-white/10" placeholder="Tell us about your requirements..." rows="4" required></textarea>
+                        </div>
+                        <button id="contactSubmitBtn" class="w-full py-5 mt-4 bg-gradient-to-r from-brand-magenta to-[#c936df] text-white font-bold text-lg rounded-2xl hover:opacity-90 transition-all shadow-[0_10px_30px_rgba(217,38,204,0.3)] hover:-translate-y-1 transform flex items-center justify-center gap-3 tracking-wide" type="submit">
+                            Send Message <i class="ph-bold ph-paper-plane-right text-xl"></i>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Contact Info (Right Side like original) -->
+                <div class="flex flex-col justify-center space-y-12 pl-0 lg:pl-8">
+                    <div class="space-y-10">
+                        <!-- Email -->
+                        <div class="flex items-start gap-6 group hover:-translate-y-1 transition-transform cursor-default">
+                            <div class="w-[70px] h-[70px] rounded-[1.5rem] bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-brand-magenta/10 group-hover:border-brand-magenta/30 transition-all shadow-[0_10px_30px_rgba(0,0,0,0.2)]">
+                                <i class="ph-bold ph-envelope-simple text-[32px] text-brand-magenta"></i>
+                            </div>
+                            <div class="pt-1">
+                                <h4 class="text-white font-black text-xl mb-1 tracking-wide">Email Us</h4>
+                                <p class="text-gray-400 font-light text-base leading-relaxed">hello@ominiflow.com</p>
+                                <p class="text-gray-500 text-sm mt-1 font-light">Support: support@ominiflow.com</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Call / WA -->
+                        <div class="flex items-start gap-6 group hover:-translate-y-1 transition-transform cursor-default">
+                            <div class="w-[70px] h-[70px] rounded-[1.5rem] bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-[#25D366]/10 group-hover:border-[#25D366]/30 transition-all shadow-[0_10px_30px_rgba(0,0,0,0.2)]">
+                                <i class="ph-bold ph-whatsapp-logo text-[32px] text-[#25D366]"></i>
+                            </div>
+                            <div class="pt-1">
+                                <h4 class="text-white font-black text-xl mb-1 tracking-wide">Call / WhatsApp</h4>
+                                <p class="text-gray-400 font-light text-base leading-relaxed">+919243747854</p>
+                            </div>
+                        </div>
+
+                        <!-- Office -->
+                        <div class="flex items-start gap-6 group hover:-translate-y-1 transition-transform cursor-default">
+                            <div class="w-[70px] h-[70px] rounded-[1.5rem] bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-blue-500/10 group-hover:border-blue-500/30 transition-all shadow-[0_10px_30px_rgba(0,0,0,0.2)]">
+                                <i class="ph-bold ph-map-pin text-[32px] text-blue-400"></i>
+                            </div>
+                            <div class="pt-1">
+                                <h4 class="text-white font-black text-xl mb-1 tracking-wide">Our Office</h4>
+                                <p class="text-gray-400 font-light text-base leading-relaxed">
+                                    393, Sant Nagar, Scheme No 114,<br/>Indore, MP 452010
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Massive Footer Redesign -->
+    <footer class="bg-transparent border-t border-white/5 pt-24 pb-32 md:pb-8 relative overflow-hidden">
+        <!-- Accent Glow Bottom Left -->
+        <div
+            class="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-brand-magenta/5 blur-[120px] rounded-full pointer-events-none z-0">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
+            <!-- Top Section of Footer: Logo & Newsletter Box -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 md:gap-24 mb-24">
+                <!-- Left Info & Socials -->
+                <div class="lg:col-span-5 space-y-8">
+                    <img src="https://ominiflow.com/assets/images/common/logo.png" class="h-10 object-contain">
+                    <p class="text-gray-400 text-[15px] leading-relaxed max-w-sm font-light">
+                        Empowering businesses to lead the conversational revolution with official WhatsApp Cloud API
+                        automation, AI chatbots, and unified customer engagement.
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <a href="#"
+                            class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-brand-magenta/80 transition-all shadow-lg"><i
+                                class="ph-fill ph-linkedin-logo text-xl"></i></a>
+                        <a href="#"
+                            class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-brand-magenta/80 transition-all shadow-lg"><i
+                                class="ph-fill ph-twitter-logo text-xl"></i></a>
+                        <a href="#"
+                            class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-brand-magenta/80 transition-all shadow-lg"><i
+                                class="ph-fill ph-instagram-logo text-xl"></i></a>
+                        <a href="#"
+                            class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-brand-magenta/80 transition-all shadow-lg"><i
+                                class="ph-fill ph-youtube-logo text-xl"></i></a>
+                        <a href="#"
+                            class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-black hover:bg-[#25D366] transition-all shadow-lg"><i
+                                class="ph-fill ph-whatsapp-logo text-xl"></i></a>
+                    </div>
+                </div>
+
+                <!-- Right Newsletter Box -->
+                <div class="lg:col-span-7 mt-8 lg:mt-0">
+                    <div
+                        class="bg-white/5 border border-white/5 rounded-3xl p-8 md:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-xl">
+                        <h3 class="text-2xl md:text-3xl font-black font-heading text-white italic tracking-tight mb-4">
+                            Join the Conversational Revolution
+                        </h3>
+                        <p class="text-gray-400 text-[15px] mb-8 font-light leading-relaxed">
+                            Subscribe to our newsletter for the latest in WhatsApp automation, industry insights, and
+                            early access to features.
+                        </p>
+                        <form class="flex flex-col sm:flex-row gap-3">
+                            <input type="email" placeholder="Enter your business email"
+                                class="flex-1 bg-white/5 border border-white/10 rounded-xl px-5 py-4 text-white focus:ring-1 focus:ring-brand-magenta focus:bg-white/10 outline-none placeholder:text-gray-600 transition-all text-sm font-medium">
+                            <button type="submit"
+                                class="px-8 py-4 bg-brand-magenta hover:bg-[#c936df] text-white font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(217,70,239,0.3)] hover:-translate-y-1">Subscribe
+                                Now</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Links Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-12 mb-20 border-t border-white/5 pt-20">
+                <!-- Col 1 -->
+                <div class="space-y-6">
+                    <h4 class="text-white font-bold text-xs uppercase tracking-[0.2em]">Product</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Features</a>
+                        </li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Pricing</a>
+                        </li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Integrations</a>
+                        </li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">QR
+                                Generator</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Chat
+                                Button Tool</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Multiple
+                                WA Numbers</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Click-to-WhatsApp
+                                Ads</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">WhatsApp
+                                Blue Tick</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">WhatsApp
+                                Forms</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">WhatsApp
+                                Payments</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">WA
+                                Redirect Utility</a></li>
+                    </ul>
+                </div>
+                <!-- Col 2 -->
+                <div class="space-y-6">
+                    <h4 class="text-white font-bold text-xs uppercase tracking-[0.2em]">Solutions</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Services</a>
+                        </li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">OminiFlow
+                                for Marketing</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">OminiFlow
+                                for Support</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">OminiFlow
+                                for Sales</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Industries</a>
+                        </li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Contact</a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Col 3 -->
+                <div class="space-y-6">
+                    <h4 class="text-white font-bold text-xs uppercase tracking-[0.2em]">Company</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">About
+                                Us</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Blog
+                                Hub</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Contact
+                                Us</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Careers</a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Col 4 -->
+                <div class="space-y-6">
+                    <h4 class="text-white font-bold text-xs uppercase tracking-[0.2em]">Legal Suite</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Terms
+                                of Service</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Privacy
+                                Policy</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Refund
+                                Policy</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Cookie
+                                Policy</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Security
+                                Policy</a></li>
+                        <li><a href="#"
+                                class="text-gray-500 hover:text-white text-sm transition-colors border-b border-transparent hover:border-brand-magenta pb-1">Acceptable
+                                Use</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="border-t border-white/5 pt-10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+                    <p class="text-gray-600 text-xs font-semibold tracking-wide">© 2026 Ominiflow. All rights reserved.
+                    </p>
+                    <div class="flex gap-4 md:gap-6 text-xs text-gray-500 font-semibold tracking-wide">
+                        <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                        <a href="#" class="hover:text-white transition-colors">Terms</a>
+                        <a href="#" class="hover:text-white transition-colors">Sitemap</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 opacity-80 hover:opacity-100 transition-opacity cursor-default">
+                    <span class="text-[9px] text-gray-500 font-black uppercase tracking-[0.2em]">Official WhatsApp Cloud
+                        API Partner</span>
+                    <span class="w-12 h-[1px] bg-white/5"></span>
+                    <span
+                        class="text-[9px] text-brand-magenta font-black tracking-widest uppercase shadow-brand-magenta">Secure
+                        Platform</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- STICKY MOBILE CTA FOOTER (Explicitly Required and Guaranteed) -->
+    <div id="stickyCTA"
+        class="fixed bottom-0 left-0 w-full bg-[#0b011d]/95 backdrop-blur-[30px] border-t border-brand-green/30 py-4 px-4 shadow-[0_-15px_40px_rgba(0,0,0,0.8)] z-[100] transform translate-y-full transition-transform duration-500 ease-out">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 w-full sm:w-auto">
+                <div
+                    class="w-12 h-12 rounded-full bg-brand-green/20 flex flex-shrink-0 items-center justify-center border border-brand-green text-brand-green shadow-[0_0_15px_rgba(37,211,102,0.4)] animate-pulse">
+                    <i class="ph-fill ph-whatsapp-logo text-2xl"></i>
+                </div>
+                <div class="text-left w-full hidden sm:block">
+                    <span
+                        class="block text-brand-green font-bold font-heading text-sm md:text-base tracking-wide uppercase drop-shadow-[0_0_8px_rgba(37,211,102,0.6)]">Reclaim
+                        your time instantly</span>
+                    <span class="text-gray-300 text-xs md:text-sm font-light">Never miss a customer message
+                        again.</span>
+                </div>
+            </div>
+            <a href="#offer"
+                class="w-full sm:w-auto btn-modern shadow-[0_0_20px_rgba(255,255,255,0.2)] text-brand-bg font-black py-3 md:py-4 px-8 md:px-14 rounded-full text-center font-heading text-[15px] uppercase tracking-wider block">
+                Start Trial Fast
+            </a>
+        </div>
+    </div>
+
+    <!-- Interface scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        // Dynamic Text with Smooth Vertical Animation
+        const dynamicText = document.getElementById('dynamic-hero-text');
+        const phrases = [
+            "Marketing & Campaigns.",
+            "Sales & Conversions.",
+            "Automation & CRM.",
+            "Customer Support."
+        ];
+        let phraseIndex = 0;
+
+        setInterval(() => {
+            dynamicText.style.transform = 'translateY(100%)';
+            dynamicText.style.opacity = '0';
+            setTimeout(() => {
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                dynamicText.innerHTML = phrases[phraseIndex].replace(' ', '&nbsp;');
+                dynamicText.style.transition = 'none';
+                dynamicText.style.transform = 'translateY(-100%)';
+                setTimeout(() => {
+                    dynamicText.style.transition = 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+                    dynamicText.style.transform = 'translateY(0)';
+                    dynamicText.style.opacity = '1';
+                }, 50);
+            }, 500);
+        }, 3000);
+
+        // Infinite Chat Animation loop
+        setInterval(() => {
+            const bubbles = document.querySelectorAll('.animate-chat-bubble');
+            bubbles.forEach(b => {
+                b.style.animationName = 'none';
+                b.style.opacity = '0';
+            });
+            setTimeout(() => {
+                bubbles.forEach(b => b.style.animationName = 'popIn');
+            }, 100);
+        }, 9000);
+
+        // Video Thumbnail Override Logic
+        const videoContainer = document.getElementById('videoContainer');
+        const thumbLayer = document.getElementById('videoThumbLayer');
+        const iframe = document.getElementById('videoIframe');
+
+        videoContainer.addEventListener('click', () => {
+            thumbLayer.style.display = 'none';
+            iframe.style.display = 'block';
+            iframe.src = "https://www.youtube.com/embed/VtUq_jAuj8o?autoplay=1&mute=1";
+        });
+
+        // Sticky Mobile CTA Footer Logic
+        const stickyCTA = document.getElementById('stickyCTA');
+        window.addEventListener('scroll', () => {
+            // Un-hides sticky footer right after scrolling ~400px down
+            if (window.scrollY > 400) {
+                stickyCTA.classList.remove('translate-y-full');
+            } else {
+                stickyCTA.classList.add('translate-y-full');
+            }
+        });
+    </script>
+</body>
+
+</html>
